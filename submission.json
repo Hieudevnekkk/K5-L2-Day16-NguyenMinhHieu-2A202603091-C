@@ -1,23 +1,23 @@
 {
   "schema": "day16-codex-v1",
-  "group_id": "",
+  "group_id": "2A202603091",
   "track": "C",
-  "status": "draft",
+  "status": "completed",
   "protocol": {
-    "pool": "",
+    "pool": "vietnamese-traffic-sign-vqa-1k-622",
     "evaluation_unit": "image",
     "baseline": {
-      "name": "",
+      "name": "Low-Confidence Only (YOLOv8n)",
       "seed": null
     },
     "proposed": {
-      "name": "",
-      "seed": null
+      "name": "Iterative Loop: Top 25% Uncertain -> ResNet18 Embedding Dedup (sim>=0.84) -> Repeat",
+      "seed": 42
     },
-    "split_rule": "",
-    "verification_rule": "",
-    "k": 15,
-    "pair_review_rule": "",
-    "hard_sample_rule": ""
+    "split_rule": "Cả hai phương pháp chọn cùng ngân sách K=20 ảnh từ cùng kho 622 ảnh giao thông Việt Nam (kaggle_vnts).",
+    "verification_rule": "Kiểm chứng độc lập bằng nhãn đối tượng ground-truth (objects.jsonl), chỉ số vật lý (độ sáng, mờ, chói, mật độ/kích thước biển báo) và kiểm tra lưới ảnh 4x5 bằng mắt.",
+    "k": 20,
+    "pair_review_rule": "Với mỗi phương pháp, lấy Top 15 cặp có độ tương đồng cosine embedding cao nhất trong 20 ảnh đã chọn để kiểm tra trùng lặp (near_duplicate=true nếu sim > 0.88).",
+    "hard_sample_rule": "Mẫu khó nếu thỏa ít nhất 1 điều kiện: độ sáng < 75, cháy sáng > 15%, độ nét Laplacian < 90, >= 3 biển báo, hoặc diện tích biển báo < 0.4%."
   }
 }

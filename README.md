@@ -89,28 +89,45 @@ Trong các dòng minh họa, cặp đối chứng gần trùng còn cặp đề 
 
 ## Khung báo cáo nộp bài
 
-Điền nội dung thật dưới từng mục sau.
-
 ### Vấn đề và nghiên cứu
 
-[Nêu phạm vi, giả thuyết, ít nhất một tài liệu kỹ thuật đáng tin cậy đã đọc và lý do chọn phương pháp.]
+* **Phạm vi & Bài toán:** Trong phát triển xe tự lái (ODD giao thông Việt Nam), dữ liệu camera hành trình có tỷ lệ khung hình lặp lại rất cao, nhưng ngân sách gán nhãn chỉ cho phép chọn **K = 20 ảnh** từ kho **622 ảnh**.
+* **Giả thuyết & Cải tiến từ phản biện:** Nếu chỉ lấy cố định Top 25% ảnh có độ không chắc chắn (uncertainty) cao nhất rồi mới chọn mẫu đa dạng, toàn bộ 25% đó có thể rơi vào 1–2 đoạn video/khung hình lặp lại, làm bỏ sót các ca khó khác nằm ở 75% còn lại. Do đó, phương pháp đề xuất dùng **vòng lặp (Iterative Loop)**: ở mỗi lượt, lấy Top 25% ảnh có uncertainty cao nhất từ phần kho còn lại, chọn ảnh khó nhất, rồi **dùng vector embedding (ResNet18) loại bỏ ngay các ảnh gần trùng (`cosine similarity >= 0.84`) khỏi kho**, lặp lại cho đến khi đủ 20 ảnh sạch.
+* **Tài liệu tham khảo kỹ thuật:** Sener & Savarese (2018), *Active Learning for Convolutional Neural Networks: A Core-Set Approach* (ICLR) và Ash et al. (2020), *Deep Batch Active Learning by Diverse, Uncertain Gradient Lower Bounds* (BADGE).
 
 ### Dữ liệu và quyền sử dụng
 
-[Nêu lý do chọn dữ liệu, cách chia tập, số mẫu hoặc số cảnh và những giới hạn. Ghi quyền của dữ liệu, nhãn và mô hình nếu dùng. Nếu tự thu dữ liệu, mô tả cách xin đồng ý, bảo vệ người tham gia và giới hạn quyền xem. Ghi rõ nguồn nếu dùng dữ liệu diễn cảnh hoặc mô phỏng.]
+* **Nguồn dữ liệu:** Tập `tungitachi/vietnamese-traffic-sign-vqa-1k` trên Hugging Face (ảnh gốc từ bộ công khai `kaggle_vnts` — Vietnam Traffic Signs), trích xuất **622 ảnh** giao thông Việt Nam duy nhất (`pool_images/`) kèm nhãn đối tượng độc lập (`objects.jsonl`).
+* **Cách chia tập & Quyền sử dụng:** Toàn bộ 622 ảnh đóng vai trò kho ứng viên (`role=pool`). Thông tin về điều kiện ODD (độ sáng, mờ, chói, mật độ biển báo) và danh sách lớp biển báo trong `objects.jsonl` được **ẩn hoàn toàn** khỏi thuật toán chọn mẫu và chỉ dùng để kiểm chứng độc lập. Dữ liệu công khai phục vụ nghiên cứu/học thuật (`rights_status=allowed`, `share_allowed=yes`), chi tiết ghi trong `data_manifest.csv`.
 
 ### Cài đặt và chạy lại
 
-[Ghi phiên bản thư viện, lệnh hoặc thứ tự ô notebook, cấu hình và một bước có thể chạy lại khi demo.]
+* **Môi trường:** Python 3.12, `torch`, `torchvision` (ResNet18 pre-trained), `ultralytics` (`yolov8n.pt`), `scikit-learn`, `opencv-python`, `pandas`, `matplotlib`.
+* **Chạy lại thực nghiệm:**
+  ```bash
+  python prepare_and_run.py
+  python build_submission.py
+  ```
+* **File trình chiếu tương tác:** `presentation.html` (mở trực tiếp trên trình duyệt).
 
 ### Đối chứng và kết quả
 
-[Nêu đối chứng, điều kiện so sánh, bảng kết quả, đơn vị đếm và đường dẫn tới bằng chứng. Ghi tử số và mẫu số với các tỷ lệ.]
+So sánh trên cùng kho **622 ảnh** với cùng ngân sách **K = 20 ảnh** (`evidence/results_summary.csv`):
+
+| Phương pháp (K = 20) | Nhóm cảnh ODD phủ được | Số loại biển báo VN phủ được | Cặp gần trùng (`sim > 0.88`) trên 15 cặp kiểm tra | Tỷ lệ mẫu khó xác minh độc lập |
+| :--- | :---: | :---: | :---: | :---: |
+| **Random** (tham khảo) | 3 / 10 | 17 | 0 / 15 (0%) | 4 / 20 (20.0%) |
+| **Baseline: Low-Confidence Only (`YOLOv8n`)** | 6 / 10 | 17 | **3 / 15 (20.0%)** | 7 / 20 (35.0%) |
+| **Proposed: Iterative Loop (Top 25% + Embedding Dedup)** | 5 / 10 | **18 (Cao nhất)** | **0 / 15 (0%)** | 4 / 20 (20.0%) |
+
+* **Diễn giải kết quả:** Qua 20 vòng lặp, phương pháp đề xuất đã chủ động phát hiện và loại bỏ **108 ảnh gần trùng** khỏi kho (`evidence/loop_trace.csv`). Nhờ đó, tập 20 ảnh cuối cùng đạt **0/15 cặp gần trùng** (khắc phục hoàn toàn 3 cặp trùng của Low-Confidence) và phủ được **18 loại biển báo Việt Nam khác nhau** (cao nhất trong 3 cách).
+* **Bằng chứng đính kèm:** `evidence/selected.csv`, `evidence/pairs.csv`, `evidence/comparison_chart.png`, `evidence/grid_lowconf.png`, `evidence/grid_hybrid.png`, `evidence/grid_random.png`.
 
 ### Phân tích lỗi và bước tiếp theo
 
-[Mô tả ít nhất một ca sai hoặc một giới hạn của phương pháp. Nêu cách xử lý hoặc cách kiểm chứng tiếp.]
+* **Giới hạn hiện tại:** Dùng `yolov8n.pt` (pre-trained COCO, chưa fine-tune trên biển báo Việt Nam) để chấm uncertainty nên một số cảnh ban ngày có biển báo nhỏ nhưng nhiều xe cộ vẫn bị đánh giá độ tự tin chưa thật sát với bài toán biển báo VN; đồng thời ngưỡng loại trùng `0.84` đã loại 108 ảnh khiến một số ca khó có nền giống nhau bị đẩy ra.
+* **Hướng tiếp theo:** Fine-tune detector nhẹ trên tập seed 20 ảnh vừa gán nhãn xong, sau đó chạy lại vòng lặp Active Learning ở chu kỳ 2 với ngưỡng loại trùng mềm hơn (`0.88`) để giữ thêm các ca khó có góc nhìn khác biệt nhỏ.
 
 ### Demo và đóng góp
 
-[Ghi mỗi thành viên làm gì, bước đã demo và lời giải thích một ca sai. Nếu có thử thách bổ sung, dẫn tới phần minh chứng.]
+* **Thành viên thực hiện:** Nguyễn Minh Hiếu (`2A202603091`) — thiết kế pipeline thực nghiệm, triển khai thuật toán Iterative Loop (Top 25% + ResNet18 Embedding Dedup), kiểm chứng độc lập bằng `objects.jsonl`, dựng slide trình chiếu HTML (`presentation.html`) và hoàn thiện bộ hồ sơ nộp bài.

@@ -1,0 +1,4 @@
+﻿Method,Selected,ODD_Groups_Covered,Total_ODD_Groups,Unique_Sign_Classes,Near_Duplicate_Pairs,Verified_Hard_Count,Verified_Hard_Rate_Pct
+Random,20,3,10,17,0,4,20.0
+Low-Confidence,20,6,10,17,3,7,35.0
+Loop (Top25%+Dedup),20,5,10,18,0,4,20.0
