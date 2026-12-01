@@ -130,4 +130,9 @@ So sánh trên cùng kho **622 ảnh** với cùng ngân sách **K = 20 ảnh** 
 
 ### Demo và đóng góp
 
-* **Thành viên thực hiện:** Nguyễn Minh Hiếu (`2A202603091`) — thiết kế pipeline thực nghiệm, triển khai thuật toán Iterative Loop (Top 25% + ResNet18 Embedding Dedup), kiểm chứng độc lập bằng `objects.jsonl`, dựng slide trình chiếu HTML (`presentation.html`) và hoàn thiện bộ hồ sơ nộp bài.
+Nhóm gồm 4 thành viên (`group_id: 2A202603091`), phân công khối lượng công việc đồng đều như sau:
+
+* **Nguyễn Hoàn Thiện:** Chọn đề tài (Track C) và đề xuất hướng tiếp cận vòng lặp (Iterative Loop: Top 25% khó $\rightarrow$ Embedding loại trùng $\rightarrow$ lặp); thực hiện **Quality Control (QC)** kiểm tra chéo nhãn mẫu khó, rà soát cặp trùng lặp và nghiệm thu báo cáo cuối.
+* **Phạm Tiến Dũng:** Tìm kiếm, lựa chọn và tiền xử lý bộ dữ liệu giao thông Việt Nam công khai (`vietnamese-traffic-sign-vqa-1k` / `kaggle_vnts`, 622 ảnh); kiểm tra quyền sử dụng dữ liệu và hoàn thiện bảng khai báo `data_manifest.csv`.
+* **Nguyễn Minh Hiếu:** Cài đặt và chạy pipeline code (`prepare_and_run.py`: ResNet18 Embedding + YOLOv8n Uncertainty + Iterative Loop), xây dựng slide trình chiếu HTML (`presentation.html`), tổng hợp `submission.json` và đẩy hồ sơ lên GitHub.
+* **Vi Thanh Đức:** Thiết kế thử nghiệm đối chứng 3 phương pháp, lập bảng kiểm chứng (`evidence/selected.csv`, `evidence/pairs.csv`), xuất biểu đồ và lưới ảnh 4×5 (`evidence/comparison_chart.png`, `grid_*.png`), phụ trách phần phân tích lỗi và chuẩn bị kịch bản demo.
